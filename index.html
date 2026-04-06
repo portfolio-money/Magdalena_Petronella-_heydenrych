@@ -1,0 +1,398 @@
+<!DOCTYPE html>    <html lang="en">    
+<head>    
+    <meta charset="UTF-8">    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">    
+    <title>Crypto Portfolio - South African Investment Client</title>    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">    
+    <style>    
+        :root {     
+            --primary-blue: #1633ff;     
+            --dark-blue: #0a1931;    
+            --bg-gray: #f5f7f9;     
+            --text-main: #0a1931;     
+            --text-secondary: #5f738c;     
+            --card-white: #ffffff;     
+            --green-success: #2ecc71; 
+            --sa-gold: #ffcc00;    
+        }    body {     
+        font-family: 'Inter', -apple-system, sans-serif;     
+        margin: 0;     
+        background-color: #fdfdfd;     
+        color: var(--text-main);     
+        overflow-x: hidden;     
+        display: flex;    
+        align-items: center;    
+        justify-content: center;    
+        min-height: 100vh;    
+    }    
+
+    /* Container to mimic mobile app view on desktop */    
+    .app-container {    
+        width: 100%;    
+        max-width: 420px;    
+        height: 100vh;    
+        background: white;    
+        position: relative;    
+        overflow-y: auto;    
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);    
+    }    
+        
+    /* 1. LOADING SCREEN */    
+    #loader-screen {     
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;     
+        background: white; display: flex; flex-direction: column;     
+        align-items: center; justify-content: center; z-index: 1000;     
+    }    
+    .cycle-loader {     
+        width: 70px; height: 70px; border: 6px solid #f3f3f3;     
+        border-top: 6px solid var(--primary-blue); border-radius: 50%;     
+        animation: spin 1s linear infinite;     
+    }    
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }    
+    #percent { font-size: 1.4rem; font-weight: 700; margin-top: 20px; color: var(--dark-blue); }    
+    .load-text { color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px; }    
+
+    /* 2. PROFESSIONAL WELCOME SCREEN DESIGN */    
+    #welcome-screen {     
+        display: none; height: 100%; width: 100%;    
+        background: linear-gradient(135deg, #ffffff 0%, #f1f4f9 100%);    
+        padding: 40px; box-sizing: border-box;     
+        display: flex; flex-direction: column; align-items: center; justify-content: center;    
+        text-align: center;    
+    }    
+        
+    .welcome-icon-box {    
+        background: white; padding: 25px; border-radius: 30px;    
+        box-shadow: 0 15px 35px rgba(22, 51, 255, 0.1); margin-bottom: 40px;    
+    }    
+
+    .tick-green { color: var(--green-success); font-size: 60px; }    
+        
+    .welcome-h1 { font-size: 2rem; font-weight: 800; color: var(--dark-blue); margin: 0 0 10px 0; }    
+    .welcome-p { font-size: 1rem; color: var(--text-secondary); line-height: 1.6; margin: 0 0 50px 0; max-width: 280px; }    
+        
+    .pro-btn {    
+        background: var(--primary-blue); color: white; border: none;    
+        padding: 18px 35px; border-radius: 50px; font-weight: 700; font-size: 1rem;    
+        cursor: pointer; width: 100%; max-width: 300px;    
+        box-shadow: 0 8px 20px rgba(22, 51, 255, 0.25);    
+        transition: all 0.3s ease;    
+        display: flex; align-items: center; justify-content: center; gap: 10px;    
+    }    
+    .pro-btn:hover { background: #0022ff; transform: translateY(-2px); }    
+
+    /* 3. MAIN APP INTERFACE */    
+    #app-interface { display: none; padding-bottom: 80px; }    
+    .header { padding: 25px 20px; text-align: center; background: #fff; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 100; }    
+    .client-name { font-weight: 700; font-size: 1.1rem; color: var(--primary-blue); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;}    
+    .portfolio-label { font-size: 0.85rem; color: var(--text-secondary); }    
+    .live-timer { font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px; font-family: monospace; }    
+    .main-balance { font-size: 2.5rem; font-weight: 800; margin: 12px 0; color: var(--dark-blue); }    
+        
+    .action-row { display: flex; justify-content: space-evenly; padding: 25px 10px; background: #fafafa; }    
+    .action-btn { text-align: center; cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center;}    
+    .icon-circle { width: 55px; height: 55px; background-color: var(--primary-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.3rem; margin-bottom: 10px; box-shadow: 0 5px 15px rgba(22, 51, 255, 0.15); }    
+    .btn-label { font-size: 0.85rem; font-weight: 600; color: var(--dark-blue); }    
+        
+    .info-cards { padding: 20px; }    
+    .card { background-color: #fff; border: 1px solid #eee; border-radius: 16px; padding: 20px; text-align: left; box-shadow: 0 2px 5px rgba(0,0,0,0.02); margin-bottom: 15px;}    
+    .card-title { font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }    
+    .card-value { font-size: 1.3rem; font-weight: 700; color: var(--dark-blue); }    
+
+    /* Overlay Style */    
+    .overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; padding: 30px 20px; box-sizing: border-box; overflow-y: auto; }    
+    .overlay h3 { font-size: 1.5rem; font-weight: 800; color: var(--dark-blue); margin-top: 0; margin-bottom: 25px;}    
+        
+    .form-group input { width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 12px; box-sizing: border-box; font-size: 0.95rem; }    
+    .form-group input:focus { border-color: var(--primary-blue); outline: none; }    
+        
+    .btn-block { width: 100%; padding: 16px; background: var(--primary-blue); color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 10px; }    
+    .btn-back { background: #e0e0e0; color: var(--dark-blue); margin-top: 15px; }    
+        
+    #chart-container { width: 100%; height: 160px; margin-top: 10px;}
+
+    /* Added Local Branding */
+    .sa-badge {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        background: #f0f4ff; padding: 8px 12px; border-radius: 8px;
+        font-size: 0.75rem; font-weight: bold; color: var(--primary-blue);
+        margin-bottom: 15px; border: 1px solid #d0d9ff;
+    }
+    .sa-flag-icon { width: 20px; height: auto; border-radius: 2px; }
+</style>
+
+</head>    
+<body>    <div class="app-container">    
+    <div id="loader-screen">    
+        <div class="cycle-loader"></div>    
+        <div id="percent">1%</div>    
+        <div class="load-text">Securing encrypted connection...</div>    
+    </div>    <div id="welcome-screen">    
+    <div class="welcome-icon-box">    
+        <div class="tick-green"><i class="fas fa-check-circle"></i></div>    
+    </div>    
+    <div class="sa-badge">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/a/af/Flag_of_South_Africa.svg" class="sa-flag-icon"> 
+        <span>Regulated South African Platform</span>
+    </div>
+    <h1 class="welcome-h1">Account Verified</h1>    
+    <p class="welcome-p">South African FICA verification complete. Your private Rand-based portfolio is ready.</p>    
+        
+    <button class="pro-btn" onclick="enterApp()">    
+        Access My Portfolio <i class="fas fa-arrow-right"></i>    
+    </button>    
+</div>    
+
+<div id="app-interface">    
+    <div class="header">    
+        <div style="display:flex; justify-content:center; align-items:center; gap:5px; margin-bottom:5px;">
+             <img src="https://upload.wikimedia.org/wikipedia/commons/a/af/Flag_of_South_Africa.svg" style="width:18px;">
+             <div class="client-name"><b>Magdalena Petronella  heydenrych</b></b></div>    
+        </div>
+        <div class="portfolio-label">Private ZAR Asset Management</div>    
+        <div class="main-balance">R107500.00</div>    
+        <div id="live-clock" class="live-timer"></div>    
+    </div>    
+
+    <div class="action-row">    
+        <div class="action-btn"><div class="icon-circle"><i class="fas fa-plus"></i></div><div class="btn-label">Buy</div></div>    
+        <div class="action-btn"><div class="icon-circle"><i class="fas fa-minus"></i></div><div class="btn-label">Sell</div></div>    
+        <div class="action-btn"><div class="icon-circle"><i class="fas fa-chart-pie"></i></div><div class="btn-label">Assets</div></div>    
+        <div class="action-btn" onclick="openMore()"><div class="icon-circle"><i class="fas fa-ellipsis-h"></i></div><div class="btn-label">More</div></div>    
+    </div>    
+
+    <div class="info-cards">    
+        <div class="card">    
+            <div class="card-title">Live Performance Market (JSE/FX)</div>    
+            <div id="chart-container"><canvas id="liveChart"></canvas></div>    
+        </div>    
+            
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to right, #ffffff, #f9f9f9);">    
+            <div>    
+                <div class="card-title">Available bonus )</div>    
+                <div class="card-value">R 18,000.00 <span style="font-size: 0.8rem; color: var(--green-success); font-weight:600; margin-left:5px;">+ SA Interest</span></div>    
+            </div>    
+            <i class="fas fa-wallet" style="font-size: 1.5rem; color: #ddd;"></i>    
+        </div>    
+    </div>    
+
+    <div style="padding: 0 20px; text-align: center; margin-top: 10px;">    
+        <div style="font-size: 11px; color: #aaa; margin-bottom: 10px;">
+            <i class="fas fa-shield-alt"></i> Protected by SA Security Protocols
+        </div>
+        <button class="btn-block" style="background: white; color: var(--primary-blue); border: 2px solid var(--primary-blue);" onclick="alert('Action required: Please withdraw your current money before re-investing.')">View Investment Options</button>    
+    </div>    
+</div>    
+
+<div id="more-overlay" class="overlay">    
+    <h3>Account Actions</h3>    
+    <button class="btn-block" onclick="openWithdraw()">WITHDRAWAL (ZAR)</button>    
+    <button class="btn-block" onclick="openDeposit()">DEPOSIT (EFT)</button>    
+    <button class="btn-block btn-back" onclick="closeOverlay('more-overlay')">Back to Dashboard</button>    
+</div>    
+
+<div id="withdraw-overlay" class="overlay">    
+    <h3>Withdraw to Local Bank</h3>    
+    <div class="form-group">    
+        <input type="text" id="acc-holder" placeholder="Account Holder Name">    
+        <input type="text" id="bank-name" placeholder="Bank (e.g. FNB, Capitec, ABSA)">    
+        <input type="text" id="branch-code" placeholder="Branch Code (6 digits)">    
+        <input type="number" id="amount" placeholder="Amount (ZAR)">    
+        <input type="text" id="ref" placeholder="Payment Reference">    
+    </div>    
+    <button class="btn-block" onclick="processPay()">Initiate EFT Transfer</button>    
+    <button class="btn-block btn-back" onclick="closeOverlay('withdraw-overlay')">Cancel</button>    
+</div>    
+
+<div id="process-overlay" class="overlay" style="text-align: center; justify-content: center; flex-direction: column; display: none; background: rgba(255,255,255,0.95); backdrop-filter: blur(5px);">    
+    <div class="cycle-loader" style="margin: 0 auto;"></div>    
+    <h2 id="process-text" style="margin-top: 20px; color: var(--dark-blue);">Connecting to SARB Gateway...</h2>    
+    <div id="process-percent" style="font-size: 1.2rem; font-weight: bold; color: var(--primary-blue);">1%</div>    
+    <div id="fail-options" style="display: none;">    
+        <i class="fas fa-exclamation-triangle" style="font-size: 50px; color: #e74c3c; margin-bottom: 20px;"></i>    
+        <h2 style="color: #e74c3c; margin-bottom: 10px;">Transaction Paused</h2>    
+        <p style="color: var(--text-secondary); margin-bottom: 30px;">SARB class=""=""=class=""="class="class="class="clasclass=""s=""""""=""="class="""classclass="class="""=""""s="class="""=class=""=""""rity class=class=""""class="class="class="class="class=""""""class="class="class="class="class=class=""""""""class=class="class="class=""""""protocol flagged high-value transfer.</p>    
+        <button class="btn-block" style="background: orange;" onclick="checkReason()">Check Clearance Status</button>    
+        <button class="btn-block btn-back" onclick="closeOverlay('process-overlay')">Back</class="class="class="class=class="class="class="class="class="class="class=""""""""="class="class="""""class="class="class="class="class=class="class="clasclass=class="class="class="class="class="class="class="class=class="class=class="class="class=class="classclasclass="classclass="class="class="class="class="claclass="class="class="class="class="class=class="class=class="class="class="class="class="class=classclass=class="classclass="class=clasclass="class=class="class="class="class="class="class="class="class="class="class="class="class=""""""""""""""""s="""""="""""="""""""""""""""""""ss="""""""="""s=""="""""""""""""""""""""s="""""""""""""">    
+    </div>    
+</div>    
+
+<div id="reason-overlay" class="overlay">    
+    <h3>Verification Required</h3>    
+    <p style="color: var(--text-secondary); line-height: 1.5;">To finalize this high-value withdrawal, a mandatory **Clearance Fee** is required by the **South African Reserve Bank (SARB)** cross-border protocol.</p>    
+    <div style="background: #fff8e1; border-left: 4px solid orange; padding: 15px; margin: 20px 0;">    
+        <p style="margin: 0;">Final Clearance Fee: <strong>R 3000.00</strong></p>    
+    </div>    
+    <p><strong>Please pay to the assigned verification account:</strong></p>    
+    <div style="background: var(--bg-gray); padding: 15px; border-radius: 10px; font-family: monospace; font-size: 0.9rem;">    
+        Bank: Discovery Bank<br>Account:1950303342<br>Branch: 679000    
+    </div>    
+    <button class="btn-block" onclick="openUpload()">I Have Paid (Upload POP)</button>    
+    <button class="btn-block btn-back" onclick="closeOverlay('reason-overlay')">Back</button>    
+</div>    
+
+<div id="upload-overlay" class="overlay">    
+    <h3>Verify Proof of Payment</h3>    
+    <p style="color: var(--text-secondary);">Attach your bank-generated POP (PDF/JPEG) for fast clearance.</p>    
+    <div style="border: 2px dashed #ccc; padding: 40px 20px; text-align: center; border-radius: 15px; margin: 20px 0; background: #fafafa;">    
+        <i class="fas fa-cloud-upload-alt" style="font-size: 30px; color: #aaa; margin-bottom: 10px;"></i><br>    
+        <input type="file" id="pop-file" style="font-size: 0.8rem;">    
+    </div>    
+    <button class="btn-block" onclick="uploadPOP()">Submit for Release</button>    
+    <button class="btn-block btn-back" onclick="closeOverlay('upload-overlay')">Back</button>    
+</div>    
+
+<div id="deposit-overlay" class="overlay" style="text-align: center; justify-content: center; display: none; flex-direction: column;">    
+    <i class="fas fa-info-circle" style="font-size: 50px; color: var(--primary-blue); margin-bottom: 20px;"></i>    
+    <h3 style="color: var(--dark-blue);">Deposit Locked</h3>    
+    <p style="color: var(--text-secondary); line-height: 1.5;">According to South African investment regulations, you must clear your existing R 3,405,650.00 profit before making a new deposit.</p>    
+    <button class="btn-block btn-back" onclick="closeOverlay('deposit-overlay')">Understood</button>    
+</div>
+
+</div> <script>    
+        // 1. Loading Logic    
+        let loadPercent = 1;    
+        let loaderScreen = document.getElementById('loader-screen');    
+        let welcomeScreen = document.getElementById('welcome-screen');    
+        let appInterface = document.getElementById('app-interface');    // Force reset scroll to top on load    
+    window.onload = function() {    
+        document.querySelector('.app-container').scrollTop = 0;    
+    };    
+
+    let loader = setInterval(() => {    
+        loadPercent++;    
+        document.getElementById('percent').innerText = loadPercent + "%";    
+        if(loadPercent >= 100) {    
+            clearInterval(loader);    
+            loaderScreen.style.display = 'none';    
+            welcomeScreen.style.display = 'flex'; 
+        }    
+    }, 30);    
+
+    function enterApp() {    
+        alert("Success: South African Secure Node Connected.");    
+        welcomeScreen.style.display = 'none';    
+        appInterface.style.display = 'block';    
+        startClock();    
+        initChart();    
+    }    
+
+    // 2. Live Clock    
+    function startClock() {    
+        const clockEl = document.getElementById('live-clock');    
+        setInterval(() => {    
+            const now = new Date();    
+            clockEl.innerText = now.toLocaleDateString('en-GB') + " | " + now.toLocaleTimeString('en-GB');    
+        }, 1000);    
+    }    
+
+    // 3. Navigation    
+    function openMore() { showOverlay('more-overlay'); }    
+    function openWithdraw() { closeOverlay('more-overlay'); showOverlay('withdraw-overlay'); }    
+    function openDeposit() { closeOverlay('more-overlay'); showOverlay('deposit-overlay'); }    
+        
+    function showOverlay(id) {    
+        document.getElementById(id).style.display = 'block';    
+        document.querySelector('.app-container').style.overflowY = 'hidden'; 
+    }    
+        
+    function closeOverlay(id) {     
+        document.getElementById(id).style.display = 'none';     
+        document.querySelector('.app-container').style.overflowY = 'auto'; 
+            
+        if(id === 'process-overlay') {    
+            setTimeout(() => {    
+                document.querySelector('#process-overlay .cycle-loader').style.display = 'block';    
+                document.getElementById('process-text').style.display = 'block';    
+                document.getElementById('process-percent').style.display = 'block';    
+                document.getElementById('fail-options').style.display = 'none';    
+            }, 300);    
+        }    
+    }    
+
+    // 4. Withdrawal Process    
+    function processPay() {    
+        const inputs = document.querySelectorAll('#withdraw-overlay input');    
+        let empty = false;    
+        inputs.forEach(i => { if(i.value === "") empty = true; });    
+
+        if(empty) {    
+            alert("Error: Please provide full SA banking details.");    
+        } else {    
+            closeOverlay('withdraw-overlay');    
+            document.getElementById('process-overlay').style.display = 'flex';    
+            let p = 1;    
+            let proc = setInterval(() => {    
+                p++;    
+                document.getElementById('process-percent').innerText = p + "%";    
+                if(p >= 99) {    
+                    clearInterval(proc);    
+                    document.querySelector('#process-overlay .cycle-loader').style.display = 'none';    
+                    document.getElementById('process-text').style.display = 'none';    
+                    document.getElementById('process-percent').style.display = 'none';    
+                    document.getElementById('fail-options').style.display = 'block';    
+                }    
+            }, 80); 
+        }    
+    }    
+
+    function checkReason() {    
+        closeOverlay('process-overlay');    
+        showOverlay('reason-overlay');    
+    }    
+
+    function openUpload() {     
+        closeOverlay('reason-overlay');    
+        showOverlay('upload-overlay');     
+    }    
+
+    function uploadPOP() {    
+        const file = document.getElementById('pop-file').value;    
+        if(!file) {    
+            alert("Please select your bank POP file.");    
+        } else {    
+            alert("Submission Received. SARB verification typically takes 2-4 hours. You will receive an SMS notification.");    
+            location.reload();     
+        }    
+    }    
+
+    // 5. Chart Logic    
+    function initChart() {    
+        const ctx = document.getElementById('liveChart').getContext('2d');    
+        let gradient = ctx.createLinearGradient(0, 0, 0, 150);    
+        gradient.addColorStop(0, 'rgba(22, 51, 255, 0.2)');    
+        gradient.addColorStop(1, 'rgba(22, 51, 255, 0)');    
+
+        new Chart(ctx, {    
+            type: 'line',    
+            data: {    
+                labels: ['09:00', '10:00', '11:00', '12:00', '13:00'],    
+                datasets: [{    
+                    label: 'ZAR Value',    
+                    data: [4480000, 4495000, 4490000, 4505000, 4500000],    
+                    borderColor: '#1633ff',    
+                    borderWidth: 3,    
+                    pointBackgroundColor: '#fff',    
+                    pointBorderColor: '#1633ff',    
+                    pointRadius: 4,    
+                    tension: 0.4,    
+                    fill: true,    
+                    backgroundColor: gradient    
+                }]    
+            },    
+            options: {     
+                responsive: true,    
+                maintainAspectRatio: false,    
+                plugins: { legend: { display: false } },     
+                scales: {     
+                    y: { display: false },     
+                    x: { grid: { display: false }, ticks: { color: '#888', font: { size: 10 } } }     
+                }     
+            }    
+        });    
+    }    
+</script>
+
+</body>    
+</html>
